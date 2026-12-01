@@ -1,0 +1,59 @@
+using System.Collections.Generic;
+
+namespace LunaCloud
+{
+    // Shapes of the Luna API responses (snake_case to match the JSON).
+    public class ApiResponse
+    {
+        public string region { get; set; }
+        public string last_updated { get; set; }
+        public int count { get; set; }
+        public List<ApiGame> games { get; set; }
+    }
+
+    public class ApiGame
+    {
+        public string id { get; set; }
+        public string slug { get; set; }
+        public string name { get; set; }
+        public string category { get; set; } // standard | premium | claims
+        public string url { get; set; }
+        public string description { get; set; }
+        public List<string> genres { get; set; }
+        public List<string> developers { get; set; }
+        public List<string> publishers { get; set; }
+        public string release_date { get; set; } // yyyy-MM-dd
+        public int? release_year { get; set; }
+        public int? metacritic_score { get; set; }
+        public AgeRating age_rating { get; set; }
+        public List<string> inputs { get; set; }
+        public List<string> game_modes { get; set; }
+        public List<string> languages { get; set; }
+        public List<string> video_quality { get; set; }
+        public bool? gamenight { get; set; }
+        public int? top_new_rank { get; set; }
+        public int? recently_added_rank { get; set; }
+        public bool? editors_pick { get; set; }
+        public bool? featured { get; set; }
+        public Images images { get; set; }
+        public string trailer_url { get; set; }
+        public string claim_start { get; set; }
+        public string claim_end { get; set; }
+    }
+
+    public class AgeRating
+    {
+        public string system { get; set; }
+        public string id { get; set; }
+        public string text { get; set; }
+        public List<string> descriptors { get; set; }
+    }
+
+    public class Images
+    {
+        public string portrait { get; set; }
+        public string landscape { get; set; }
+        public string icon { get; set; }
+        public string background { get; set; }
+    }
+}

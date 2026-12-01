@@ -1,0 +1,10 @@
+Id: LunaCloud_8e6edfad-5ea7-40e8-a7b9-7d53be7898ef
+Name: Amazon Luna (Cloud)
+Author: MusaibUmar
+Version: 1.2
+Module: LunaCloud.dll
+Type: GameLibrary
+Icon: icon.png
+Links:
+  - Name: GitHub
+    Url: https://github.com/MusaibUmar/LunaCloud_playnite
