@@ -31,6 +31,7 @@
 - **One-click play** in Edge or Chrome, as an app window, fullscreen or kiosk
 - **Playtime tracking:** launch a game from Playnite and it records roughly how long the Luna window was open (see [Limitations](#limitations))
 - **Claim reminders:** get notified about new free games to claim and before a claim runs out, with the store each one is redeemed on (Amazon Games, Epic, GOG, …)
+- **Claim calendar:** add every free claim's deadline to Google, Apple or Outlook calendar, with no Playnite needed (see [below](#claim-deadline-calendar))
 - **Stays in sync:** new Luna games are announced, and games that leave Luna are tagged, hidden or removed (your choice)
 - **No login, no scraping:** reads a free public catalogue API, with an offline fallback
 
@@ -104,6 +105,15 @@ The catalogue is saved locally, so if the API can't be reached the plugin uses t
 - **Reinstalling:** your choices are saved in `%AppData%\Playnite\ExtensionsData\8e6edfad-5ea7-40e8-a7b9-7d53be7898ef\` and survive uninstalling. To start completely fresh, delete that folder while Playnite is closed.
 - **Hiding a single game for good:** remove it from Playnite and tick *Exclude from future imports*. The plugin won't add it back.
 
+## Claim deadline calendar
+
+Don't use Playnite, or want reminders on your phone too? Open **[the claim calendar page](https://luna-api.lunaplaynite.workers.dev/calendar)**, check your country and tap **Add to Google Calendar**, **Apple Calendar** or **Outlook**.
+
+- Every free Luna claim appears as an event at the moment it ends, with the store it's redeemed on and a link to claim it.
+- Times show in your own time zone.
+- The calendar keeps itself up to date as new claims arrive.
+- Apple and Outlook remind you a day and two hours before each deadline. In Google Calendar, turn on notifications in that calendar's settings.
+
 ## Notifications
 
 Notifications appear in Playnite's own notification panel (the bell icon at the top right), not as Windows pop-ups. Clicking one selects the game. They're checked whenever the library updates, which happens on startup if *Update library on startup* is on in Playnite's settings:
@@ -115,6 +125,7 @@ Notifications appear in Playnite's own notification panel (the bell icon at the 
 ## Privacy and safety
 
 - **What the plugin sends:** one request a day (by default) to `luna-api.lunaplaynite.workers.dev`, with your chosen country code. No account, login or personal data is sent.
+- **Claim calendar:** the calendar page and feed are served by the same API. They use no cookies and no tracking. The page uses your country only to pre-select it in the list.
 - **Update check:** once a day, a request to `api.github.com` for this repository's latest release. Nothing about you is sent, and you can turn it off in the settings.
 - **When nothing has changed:** the API answers with a tiny "not modified" response (ETag).
 - **Untrusted data:** everything from the API is treated as untrusted.
