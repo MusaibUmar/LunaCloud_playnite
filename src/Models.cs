@@ -39,6 +39,7 @@ namespace LunaCloud
         public string trailer_url { get; set; }
         public string claim_start { get; set; }
         public string claim_end { get; set; }
+        public string claim_store { get; set; } // amazon | epic | gog | legacy | ubisoft | ea | steam | battlenet | null
     }
 
     public class AgeRating

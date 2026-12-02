@@ -27,8 +27,20 @@ namespace LunaCloud
         private const string TStandard = "Standard", TPremium = "Premium", TClaim = "Claim (PC)",
             TTop10 = "Top 10", TEditors = "Editor's Pick", TNew = "New This Week", TFeatured = "Featured",
             TClaimSoon = "Claim Ends This Week", TClaimExpired = "Claim Expired", TRemoved = "Removed";
+        // Where a claimed game is redeemed (the API's claim_store), shown as "Claim on <store>" tags.
+        // Source stays "Amazon Luna", so unclaimed games are never mistaken for games owned on that store.
+        private static readonly Dictionary<string, string> ClaimStores = new Dictionary<string, string>
+        {
+            ["amazon"] = "Amazon Games", ["epic"] = "Epic Games Store", ["gog"] = "GOG", ["legacy"] = "Legacy Games",
+            ["ubisoft"] = "Ubisoft Connect", ["ea"] = "EA app", ["steam"] = "Steam", ["battlenet"] = "Battle.net",
+        };
+        private static string ClaimStoreTag(string store) => "Claim on " + store;
         private static readonly string[] ManagedTags =
-            { TStandard, TPremium, TClaim, TTop10, TEditors, TNew, TFeatured, TClaimSoon, TClaimExpired, TRemoved };
+            new[] { TStandard, TPremium, TClaim, TTop10, TEditors, TNew, TFeatured, TClaimSoon, TClaimExpired, TRemoved }
+                .Concat(ClaimStores.Values.Select(ClaimStoreTag)).ToArray();
+
+        private static string StoreName(ApiGame g) =>
+            IsClaim(g) && g.claim_store != null && ClaimStores.TryGetValue(g.claim_store, out var name) ? name : null;
 
         private readonly ApiClient api;
         private Dictionary<string, ApiGame> pendingSync;   // set by GetGames, applied in OnLibraryUpdated
@@ -120,6 +132,7 @@ namespace LunaCloud
             if (S.TagEditorsPick && g.editors_pick == true) tags.Add(TEditors);
             if (S.TagNewThisWeek && g.recently_added_rank != null) tags.Add(TNew);
             if (S.TagFeatured && g.featured == true) tags.Add(TFeatured);
+            if (StoreName(g) != null) tags.Add(ClaimStoreTag(StoreName(g)));
             if (ClaimExpired(g)) tags.Add(TClaimExpired);
             else if (ClaimEndsWithin(g, 7)) tags.Add(TClaimSoon);
             return tags.Select(t => S.TagPrefix + t).ToList();
@@ -150,6 +163,8 @@ namespace LunaCloud
         private static string DescriptionHtml(ApiGame g)
         {
             var sb = new StringBuilder();
+            if (StoreName(g) != null)
+                sb.Append("<p><b>Claim on Luna, then redeem in: ").Append(WebUtility.HtmlEncode(StoreName(g))).Append("</b></p>");
             foreach (var para in (g.description ?? "").Replace("\r", "").Split(new[] { "\n\n" }, StringSplitOptions.RemoveEmptyEntries))
                 sb.Append("<p>").Append(WebUtility.HtmlEncode(para.Trim()).Replace("\n", "<br>")).Append("</p>");
             var extra = new List<string>();
@@ -211,7 +226,7 @@ namespace LunaCloud
             if (result.Data == null)
             {
                 PlayniteApi.Notifications.Add(new NotificationMessage("LunaCloud_error",
-                    "Amazon Luna: couldn't reach the Luna API and there's no saved copy yet. " + result.Error, NotificationType.Error));
+                    "Amazon Luna: couldn't load the Luna catalogue, and there's no saved copy yet: " + result.Error, NotificationType.Error));
                 return new List<GameMetadata>();
             }
             if (result.FromStaleCache)
@@ -413,7 +428,7 @@ namespace LunaCloud
                 {
                     var gameId = GameId(g);
                     PlayniteApi.Notifications.Add(new NotificationMessage("LunaCloud_claim_" + g.id,
-                        $"Amazon Luna: claim {g.name} before {ParseUtc(g.claim_end)?.ToLocalTime():d MMM HH:mm}.",
+                        $"Amazon Luna: claim {g.name}{(StoreName(g) != null ? $" ({StoreName(g)})" : "")} before {ParseUtc(g.claim_end)?.ToLocalTime():d MMM HH:mm}.",
                         NotificationType.Info, () => SelectGame(gameId)));
                 }
             }
@@ -421,7 +436,7 @@ namespace LunaCloud
 
         private void NotifyList(string id, string what, List<ApiGame> games)
         {
-            var names = string.Join(", ", games.Take(5).Select(g => g.name)) + (games.Count > 5 ? $" and {games.Count - 5} more" : "");
+            var names = string.Join(", ", games.Take(5).Select(g => StoreName(g) != null ? $"{g.name} ({StoreName(g)})" : g.name)) + (games.Count > 5 ? $" and {games.Count - 5} more" : "");
             var first = GameId(games[0]);
             PlayniteApi.Notifications.Add(new NotificationMessage(id, $"Amazon Luna: {games.Count} {what}: {names}",
                 NotificationType.Info, () => SelectGame(first)));

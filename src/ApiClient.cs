@@ -104,6 +104,8 @@ namespace LunaCloud
                     return new Download_ { NotModified = true };
                 if ((int)response.StatusCode == 429)
                     throw new Exception("the Luna API is busy (rate limited); try again in a minute");
+                if (response.StatusCode == HttpStatusCode.BadRequest)
+                    throw new Exception($"the Luna API doesn't support the country {country} yet. Check for a plugin or API update, or pick another country in the settings.");
                 response.EnsureSuccessStatusCode();
                 return new Download_
                 {

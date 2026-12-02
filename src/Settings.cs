@@ -53,9 +53,11 @@ namespace LunaCloud
 
         public const string DefaultApiUrl = "https://luna-api.lunaplaynite.workers.dev";
 
-        public bool WantsStandard => Library == "standard" || Library == "standard_premium" || Library == "standard_claims" || Library == "all";
-        public bool WantsPremium => Library == "standard_premium" || Library == "all";
-        public bool WantsClaims => Library == "standard_claims" || Library == "claims" || Library == "all";
+        // Claim-only countries can't stream Luna games, whatever library was chosen.
+        public bool ClaimsOnlyCountry => Options.IsClaimsOnly(Country);
+        public bool WantsStandard => !ClaimsOnlyCountry && (Library == "standard" || Library == "standard_premium" || Library == "standard_claims" || Library == "all");
+        public bool WantsPremium => !ClaimsOnlyCountry && (Library == "standard_premium" || Library == "all");
+        public bool WantsClaims => ClaimsOnlyCountry || Library == "standard_claims" || Library == "claims" || Library == "all";
 
         public bool WantsCategory(string category) =>
             category == "standard" ? WantsStandard :
@@ -75,16 +77,34 @@ namespace LunaCloud
         }
     }
 
+    public class Country
+    {
+        public string Key { get; set; }
+        public string Value { get; set; }
+        public string Group { get; set; }
+    }
+
     // Choice lists shown in the settings view: value -> label.
     public static class Options
     {
-        public static readonly List<KeyValuePair<string, string>> Countries = new List<KeyValuePair<string, string>>
+        public const string CloudGroup = "Cloud streaming + claimable games";
+        public const string ClaimsGroup = "Claimable PC games only (no streaming)";
+
+        // From Amazon's "Countries & Territories Eligible for Amazon Luna" page (checked 2026-12-02).
+        // Ireland is listed there among the Prime Video countries, which can only claim games.
+        public static readonly List<Country> Countries = new List<Country>
         {
-            Pair("GB", "United Kingdom"), Pair("US", "United States"), Pair("CA", "Canada"), Pair("IE", "Ireland"),
-            Pair("MX", "Mexico"), Pair("DE", "Germany"), Pair("AT", "Austria"), Pair("FR", "France"),
-            Pair("IT", "Italy"), Pair("ES", "Spain"), Pair("PT", "Portugal"), Pair("PL", "Poland"),
-            Pair("NL", "Netherlands"), Pair("BE", "Belgium"), Pair("SE", "Sweden"),
+            Cloud("GB", "United Kingdom"), Cloud("US", "United States"), Cloud("CA", "Canada"), Cloud("DE", "Germany"),
+            Cloud("AT", "Austria"), Cloud("FR", "France"), Cloud("IT", "Italy"), Cloud("ES", "Spain"),
+            Cloud("PT", "Portugal"), Cloud("PL", "Poland"), Cloud("NL", "Netherlands"), Cloud("BE", "Belgium"),
+            Cloud("LU", "Luxembourg"), Cloud("SE", "Sweden"),
+            Claims("AU", "Australia"), Claims("BR", "Brazil"), Claims("EG", "Egypt"), Claims("IN", "India"),
+            Claims("IE", "Ireland (claims via Prime Video)"), Claims("JP", "Japan"), Claims("MX", "Mexico"), Claims("SA", "Saudi Arabia"),
+            Claims("SG", "Singapore"), Claims("ZA", "South Africa"), Claims("TR", "Turkey"), Claims("AE", "United Arab Emirates"),
         };
+
+        public static bool IsClaimsOnly(string code) =>
+            Countries.Any(c => c.Key == code && c.Group == ClaimsGroup);
 
         public static readonly List<KeyValuePair<string, string>> Libraries = new List<KeyValuePair<string, string>>
         {
@@ -113,6 +133,9 @@ namespace LunaCloud
         public static string CountryName(string code) =>
             Countries.FirstOrDefault(c => c.Key == code).Value ?? code;
 
+        private static Country Cloud(string code, string name) => new Country { Key = code, Value = name, Group = CloudGroup };
+        private static Country Claims(string code, string name) => new Country { Key = code, Value = name, Group = ClaimsGroup };
+
         private static KeyValuePair<string, string> Pair(string key, string value) => new KeyValuePair<string, string>(key, value);
     }
 
@@ -125,11 +148,65 @@ namespace LunaCloud
         public LunaCloudSettings Settings
         {
             get => settings;
-            set { settings = value; OnPropertyChanged(); }
+            set
+            {
+                settings = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(Country));
+                OnPropertyChanged(nameof(IsStreamingCountry));
+                OnPropertyChanged(nameof(Libraries));
+                OnPropertyChanged(nameof(Library));
+            }
         }
 
-        public List<KeyValuePair<string, string>> Countries => Options.Countries;
-        public List<KeyValuePair<string, string>> Libraries => Options.Libraries;
+        public List<Country> Countries => Options.Countries;
+        // Created on first use by the settings view (on the UI thread), grouped into cloud / claim-only.
+        private System.Windows.Data.ListCollectionView groupedCountries;
+        public System.Windows.Data.ListCollectionView GroupedCountries
+        {
+            get
+            {
+                if (groupedCountries == null)
+                {
+                    groupedCountries = new System.Windows.Data.ListCollectionView(Options.Countries);
+                    groupedCountries.GroupDescriptions.Add(new System.Windows.Data.PropertyGroupDescription("Group"));
+                }
+                return groupedCountries;
+            }
+        }
+        // Claim-only countries can't stream, so "Which games to add" offers only claimable games there.
+        public List<KeyValuePair<string, string>> Libraries =>
+            Settings.ClaimsOnlyCountry ? Options.Libraries.Where(l => l.Key == "claims").ToList() : Options.Libraries;
+
+        // The view binds to these (not Settings.*) so a country change can update the library choices.
+        public string Country
+        {
+            get => Settings.Country;
+            set
+            {
+                if (value == null || value == Settings.Country || !Options.Countries.Any(c => c.Key == value)) return;
+                Settings.Country = value;
+                if (Settings.ClaimsOnlyCountry) Settings.Library = "claims";
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(IsStreamingCountry));
+                OnPropertyChanged(nameof(Libraries));
+                OnPropertyChanged(nameof(Library));
+            }
+        }
+
+        public bool IsStreamingCountry => !Settings.ClaimsOnlyCountry;
+
+        public string Library
+        {
+            get => Settings.Library;
+            set
+            {
+                // WPF pushes null while the Libraries list is being swapped; ignore it and anything not offered.
+                if (value == null || value == Settings.Library || !Libraries.Any(l => l.Key == value)) return;
+                Settings.Library = value;
+                OnPropertyChanged();
+            }
+        }
         public List<KeyValuePair<string, string>> GameNightOptions => Options.GameNight;
         public List<KeyValuePair<string, string>> ActionOptions => Options.Actions;
         public List<KeyValuePair<string, string>> BrowserModes => Options.BrowserModes;
@@ -162,6 +239,7 @@ namespace LunaCloud
 
         public void EndEdit()
         {
+            if (Settings.ClaimsOnlyCountry) Settings.Library = "claims"; // the only choice that makes sense there
             Settings.SetupDone = true;
             plugin.SavePluginSettings(Settings);
             plugin.OnSettingsSaved();

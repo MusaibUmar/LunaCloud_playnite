@@ -1,15 +1,57 @@
-# Amazon Luna (Cloud) for Playnite
+<p align="center">
+  <img src="icon.png" width="96" alt="Amazon Luna (Cloud) plugin icon">
+</p>
+
+<h1 align="center">Amazon Luna (Cloud) for Playnite</h1>
+
+<p align="center">
+  <b>Your whole Amazon Luna catalogue in Playnite: covers, descriptions, tags and one-click play.</b>
+</p>
+
+<p align="center">
+  <a href="https://github.com/MusaibUmar/LunaCloud_playnite/releases/latest"><img src="https://img.shields.io/github/v/release/MusaibUmar/LunaCloud_playnite?label=Download&style=for-the-badge" alt="Download the latest release"></a>
+</p>
+
+<p align="center"><img src="docs/library.png" alt="Playnite library showing Luna games"></p>
 
 > Unofficial community plugin. Not affiliated with, endorsed by, or sponsored by Amazon. Amazon Luna is a trademark of Amazon.com, Inc. or its affiliates.
 
-Adds Amazon Luna games to your Playnite library, with full metadata, for any of the 15 Luna countries. The plugin reads the weekly-updated Luna catalogue from a free public API, so there's nothing to scrape or schedule on your PC.
+## Install in 3 steps
+
+1. Download the `.pext` from the [latest release](https://github.com/MusaibUmar/LunaCloud_playnite/releases/latest) and drag it onto Playnite.
+2. Pick your Luna country and which games to add in the setup screen that opens.
+3. Run **Update Game Library → Amazon Luna (Cloud)**.
+
+## Features
+
+- **26 countries:** all 14 Luna streaming countries, with descriptions in your language, plus 12 countries where Luna only offers free PC games to claim
+- **Pick your games:** Luna Standard, Premium, claimable PC games, or everything
+- **Full metadata:** covers, backgrounds, genres, developers, release dates, Metacritic scores, age ratings and features
+- **Weekly tags:** Luna's Top 10, Editor's Pick, New This Week and Featured
+- **One-click play** in Edge or Chrome, as an app window, fullscreen or kiosk
+- **Playtime tracking:** launch a game from Playnite and it records roughly how long the Luna window was open (see [Limitations](#limitations))
+- **Claim reminders:** get notified about new free games to claim and before a claim runs out, with the store each one is redeemed on (Amazon Games, Epic, GOG, …)
+- **Stays in sync:** new Luna games are announced, and games that leave Luna are tagged, hidden or removed (your choice)
+- **No login, no scraping:** reads a free public catalogue API, with an offline fallback
+
+<p align="center">
+  <img src="docs/details.png" width="300" alt="Game details page">
+  &nbsp;
+  <img src="docs/setup.png" width="560" alt="Setup screen">
+</p>
+
+<p align="center">
+  <img src="docs/settings.png" width="560" alt="Claim, library-change and browser settings">
+</p>
 
 ## First start
 
 Right after you install the plugin, Playnite opens its settings so you can choose:
 
-1. **Your Luna country:** United Kingdom, United States, Canada, Ireland, Mexico, Germany, Austria, France, Italy, Spain, Portugal, Poland, Netherlands, Belgium or Sweden. Descriptions come in that country's language.
-2. **Which games to add:**
+1. **Your Luna country.** The list is split by what Luna offers there ([Amazon's list](https://www.amazon.com/gp/help/customer/display.html?nodeId=TXHVI0WFpYnGXsA0Gm)):
+   - **Cloud streaming + claimable games:** United Kingdom, United States, Canada, Germany, Austria, France, Italy, Spain, Portugal, Poland, Netherlands, Belgium, Luxembourg, Sweden. Descriptions come in that country's language.
+   - **Claimable PC games only:** Australia, Brazil, Egypt, India, Ireland (through Prime Video), Japan, Mexico, Saudi Arabia, Singapore, South Africa, Turkey, United Arab Emirates. Luna can't stream games there, so only claimable games are added, in English.
+2. **Which games to add** (streaming countries only):
    - Luna Standard only
    - Luna Standard + Luna Premium
    - Luna Standard + claimable PC games
@@ -32,9 +74,10 @@ Then run **Update Game Library → Amazon Luna (Cloud)**.
 | Country | Region |
 | Standard / Premium / Claim | Tags `Luna: Standard`, `Luna: Premium`, `Luna: Claim (PC)` |
 | Top 10, Editor's Pick, Recently Added, Featured | Tags `Luna: Top 10` and so on, refreshed weekly |
+| Claim store (Amazon Games, Epic, GOG, …) | Tag `Luna: Claim on Epic Games Store` etc., and a "Claim on Luna, then redeem in …" line in the description |
 | Claim deadline | Notes ("Claim by …"), tags `Luna: Claim Ends This Week` / `Luna: Claim Expired`, and notifications |
 
-Streamed games use the platform **Luna Cloud** and launch in Edge or Chrome as an app window. Claimable games use the platform **PC (Windows)**, show as not installed, and have a "Claim on Luna" link.
+Streamed games use the platform **Luna Cloud** and launch in Edge or Chrome as an app window. Claimable games use the platform **PC (Windows)**, show as not installed, and have a "Claim on Luna" link. Their source stays **Amazon Luna** even when they're redeemed on Epic or GOG, so they're never confused with games you own there.
 
 ## Settings
 
@@ -75,13 +118,11 @@ Notifications appear in Playnite's own notification panel (the bell icon at the 
 
 ## Limitations
 
+- **Playtime is approximate.** Playnite counts how long the browser window it opened stays open, not time actually spent in a game. It can't see sessions on other devices (TV, phone, Fire Stick) or games you start from Luna's website yourself.
+- **Close your browser first for accurate playtime.** If Edge or Chrome is already running, the new window is handed to it and Playnite may record only a few seconds.
+- **Claim-only countries** get the claims list from luna.amazon.com, because they have no Luna site of their own. So far it has matched every Luna country, but a game may occasionally be missing or unavailable for your account.
 - Luna's age ratings depend on where the catalogue is fetched from; the API runs in the US, so ratings are ESRB everywhere.
 - Images are only set when a game is first added; existing games keep their images.
-- If your browser is already open, Playnite may record only a very short play session.
-
-## Install
-
-Download the `.pext` from the [latest release](https://github.com/MusaibUmar/LunaCloud_playnite/releases/latest) and drag it onto Playnite.
 
 ## Building
 
