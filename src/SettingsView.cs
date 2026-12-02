@@ -70,6 +70,7 @@ namespace LunaCloud
             Label("Check for catalogue updates every this many hours (1–168):");
             Text("Settings.CacheHours");
             Note("Luna's catalogue changes about once a week. Checks that find nothing new cost almost nothing, so 24 hours is a good default.");
+            Check("Settings.CheckForUpdates", "Tell me when a new version of this plugin is available (checks GitHub once a day)");
 
             Content = new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         }

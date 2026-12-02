@@ -50,6 +50,7 @@ namespace LunaCloud
         // --- Advanced ---
         public string ApiUrl { get; set; } = DefaultApiUrl;
         public int CacheHours { get; set; } = 24; // the catalogue changes weekly; minimum 1
+        public bool CheckForUpdates { get; set; } = true; // daily GitHub release check (no add-on database auto-update yet)
 
         public const string DefaultApiUrl = "https://luna-api.lunaplaynite.workers.dev";
 

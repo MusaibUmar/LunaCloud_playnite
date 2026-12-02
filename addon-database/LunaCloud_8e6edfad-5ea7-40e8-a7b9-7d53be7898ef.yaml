@@ -1,0 +1,35 @@
+# Add-on manifest for Playnite's add-on database (JosefNemec/PlayniteAddonDatabase, addons/library/).
+# New submissions are on hold until the new add-on portal (planned for the end of 2026); submit this then.
+AddonId: 'LunaCloud_8e6edfad-5ea7-40e8-a7b9-7d53be7898ef'
+Type: GameLibrary
+Name: 'Amazon Luna (Cloud)'
+Author: 'MusaibUmar'
+ShortDescription: 'Adds your Amazon Luna catalogue to Playnite: covers, descriptions, tags, claim reminders and one-click play.'
+Description: |
+  Unofficial community plugin. Not affiliated with, endorsed by, or sponsored by Amazon.
+
+  Adds Amazon Luna games to your Playnite library with full metadata, for all 14 Luna streaming countries
+  (descriptions in your language) and 12 countries where Luna only offers free PC games to claim.
+
+  - Pick Luna Standard, Premium, claimable PC games, or everything
+  - Covers, backgrounds, genres, developers, release dates, Metacritic scores, age ratings and features
+  - Weekly tags: Top 10, Editor's Pick, New This Week, Featured
+  - One-click play in Edge or Chrome, as an app window, fullscreen or kiosk
+  - Claim reminders, with the store each game is redeemed on (Amazon Games, Epic, GOG)
+  - No login and no scraping on your PC: reads a free public catalogue API
+InstallerManifestUrl: https://raw.githubusercontent.com/MusaibUmar/LunaCloud_playnite/main/installer.yaml
+SourceUrl: https://github.com/MusaibUmar/LunaCloud_playnite
+IconUrl: https://raw.githubusercontent.com/MusaibUmar/LunaCloud_playnite/main/icon.png
+Tags: ['Amazon', 'Luna', 'Cloud gaming', 'Streaming', 'Prime', 'Library']
+Links:
+  GitHub: https://github.com/MusaibUmar/LunaCloud_playnite
+  Releases: https://github.com/MusaibUmar/LunaCloud_playnite/releases
+Screenshots:
+  - Thumbnail: https://raw.githubusercontent.com/MusaibUmar/LunaCloud_playnite/main/docs/library.png
+    Image: https://raw.githubusercontent.com/MusaibUmar/LunaCloud_playnite/main/docs/library.png
+  - Thumbnail: https://raw.githubusercontent.com/MusaibUmar/LunaCloud_playnite/main/docs/details.png
+    Image: https://raw.githubusercontent.com/MusaibUmar/LunaCloud_playnite/main/docs/details.png
+  - Thumbnail: https://raw.githubusercontent.com/MusaibUmar/LunaCloud_playnite/main/docs/setup.png
+    Image: https://raw.githubusercontent.com/MusaibUmar/LunaCloud_playnite/main/docs/setup.png
+  - Thumbnail: https://raw.githubusercontent.com/MusaibUmar/LunaCloud_playnite/main/docs/settings.png
+    Image: https://raw.githubusercontent.com/MusaibUmar/LunaCloud_playnite/main/docs/settings.png

@@ -43,6 +43,7 @@ namespace LunaCloud
             IsClaim(g) && g.claim_store != null && ClaimStores.TryGetValue(g.claim_store, out var name) ? name : null;
 
         private readonly ApiClient api;
+        private readonly UpdateChecker updates;
         private Dictionary<string, ApiGame> pendingSync;   // set by GetGames, applied in OnLibraryUpdated
         private List<ApiGame> pendingNew;
         private bool pendingFirstImport;
@@ -62,6 +63,7 @@ namespace LunaCloud
         {
             settings = new LunaCloudSettingsViewModel(this);
             this.api = new ApiClient(GetPluginUserDataPath());
+            updates = new UpdateChecker(api, GetPluginUserDataPath(), Path.GetDirectoryName(typeof(LunaCloudLibrary).Assembly.Location));
             Properties = new LibraryPluginProperties { HasSettings = true };
         }
 
@@ -79,6 +81,8 @@ namespace LunaCloud
 
         public override void OnApplicationStarted(OnApplicationStartedEventArgs args)
         {
+            if (S.CheckForUpdates) updates.CheckInBackground();
+
             if (!S.SetupDone)
             {
                 // First start after install: ask for country and library.

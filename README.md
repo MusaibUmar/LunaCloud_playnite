@@ -44,6 +44,11 @@
   <img src="docs/settings.png" width="560" alt="Claim, library-change and browser settings">
 </p>
 
+## Updating
+
+- **Game catalogue:** updates by itself. The plugin fetches Luna's weekly catalogue from the API, once a day by default.
+- **The plugin:** Playnite's add-on database isn't taking new submissions yet, so updates aren't automatic. The plugin checks GitHub once a day and shows a Playnite notification when a new version is out. Click it, download the `.pext` and drag it onto Playnite; your settings are kept. You can turn the check off under **Advanced** in the settings.
+
 ## First start
 
 Right after you install the plugin, Playnite opens its settings so you can choose:
@@ -110,6 +115,7 @@ Notifications appear in Playnite's own notification panel (the bell icon at the 
 ## Privacy and safety
 
 - **What the plugin sends:** one request a day (by default) to `luna-api.lunaplaynite.workers.dev`, with your chosen country code. No account, login or personal data is sent.
+- **Update check:** once a day, a request to `api.github.com` for this repository's latest release. Nothing about you is sent, and you can turn it off in the settings.
 - **When nothing has changed:** the API answers with a tiny "not modified" response (ETag).
 - **Untrusted data:** everything from the API is treated as untrusted.
   - Descriptions are HTML-escaped.

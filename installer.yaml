@@ -1,0 +1,25 @@
+# Playnite installer manifest: the versions Playnite's add-on browser can install and auto-update to.
+# Add the new version at the top for every release (Version must match extension.yaml).
+AddonId: 'LunaCloud_8e6edfad-5ea7-40e8-a7b9-7d53be7898ef'
+Packages:
+  - Version: 1.3.1
+    RequiredApiVersion: 6.18.0
+    ReleaseDate: 2026-12-02
+    PackageUrl: https://github.com/MusaibUmar/LunaCloud_playnite/releases/download/v1.3.1/LunaCloud_8e6edfad-5ea7-40e8-a7b9-7d53be7898ef_1_3_1.pext
+    Changelog:
+      - Tells you when a new version of the plugin is available (checks GitHub once a day; can be turned off in Advanced settings).
+  - Version: 1.3
+    RequiredApiVersion: 6.18.0
+    ReleaseDate: 2026-12-02
+    PackageUrl: https://github.com/MusaibUmar/LunaCloud_playnite/releases/download/v1.3/LunaCloud_8e6edfad-5ea7-40e8-a7b9-7d53be7898ef_1_3.pext
+    Changelog:
+      - 26 countries - the 14 Luna streaming countries (Luxembourg is new) and 12 claim-only countries.
+      - Mexico and Ireland are now claim-only, matching Amazon's country list.
+      - Claimable games show the store they're redeemed on (Amazon Games, Epic, GOG) as a tag, in the description and in notifications.
+      - Claim-only countries only offer claimable games and hide the GameNight filter.
+  - Version: 1.2
+    RequiredApiVersion: 6.18.0
+    ReleaseDate: 2026-12-01
+    PackageUrl: https://github.com/MusaibUmar/LunaCloud_playnite/releases/download/v1.2/LunaCloud_8e6edfad-5ea7-40e8-a7b9-7d53be7898ef_1_2.pext
+    Changelog:
+      - First public release.
