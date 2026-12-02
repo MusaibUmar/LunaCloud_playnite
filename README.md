@@ -31,6 +31,7 @@
 - **One-click play** in Edge or Chrome, as an app window, fullscreen or kiosk
 - **Playtime tracking:** launch a game from Playnite and it records roughly how long the Luna window was open (see [Limitations](#limitations))
 - **Claim reminders:** get notified about new free games to claim and before a claim runs out, with the store each one is redeemed on (Amazon Games, Epic, GOG, …)
+- **Steam store banner:** an optional browser userscript that tells you on Steam when a game is free to claim or playable on Luna (see [below](#steam-store-banner))
 - **Claim calendar:** add every free claim's deadline to Google, Apple or Outlook calendar, with no Playnite needed (see [below](#claim-deadline-calendar))
 - **Stays in sync:** new Luna games are announced, and games that leave Luna are tagged, hidden or removed (your choice)
 - **No login, no scraping:** reads a free public catalogue API, with an offline fallback
@@ -114,6 +115,22 @@ Don't use Playnite, or want reminders on your phone too? Open **[the claim calen
 - The calendar keeps itself up to date as new claims arrive.
 - Apple and Outlook remind you a day and two hours before each deadline. In Google Calendar, turn on notifications in that calendar's settings.
 
+## Steam store banner
+
+A small browser userscript that adds a banner to Steam store pages when the game is on Luna, so you don't pay for something you already have access to:
+
+- **Free to claim with Prime until 16 Dec**, with the store it's redeemed on and a link to claim it
+- **Playable on Amazon Luna with Prime (Luna Standard)** or **with Luna Premium**: cloud streaming, so you can play it without buying, though you don't own a copy
+
+**Install:**
+1. Install the free [Tampermonkey](https://www.tampermonkey.net/) extension for your browser (Chrome, Edge, Firefox, Safari or Opera).
+2. Open **[luna-steam.user.js](https://raw.githubusercontent.com/MusaibUmar/LunaCloud_playnite/main/userscript/luna-steam.user.js)** and click **Install**. It updates itself from then on.
+
+**How it works:**
+- It uses your Steam store country. You can change it from Tampermonkey's menu (**Set Luna country**).
+- Once a day, it downloads the public Luna catalogue for your country. Matching happens in your browser, and which Steam pages you visit is never sent anywhere.
+- It matches games by title, ignoring edition names like "Deluxe Edition" or "Game of the Year". It never guesses, so a game listed under a very different name on Steam may not show a banner.
+
 ## Notifications
 
 Notifications appear in Playnite's own notification panel (the bell icon at the top right), not as Windows pop-ups. Clicking one selects the game. They're checked whenever the library updates, which happens on startup if *Update library on startup* is on in Playnite's settings:
@@ -125,6 +142,7 @@ Notifications appear in Playnite's own notification panel (the bell icon at the 
 ## Privacy and safety
 
 - **What the plugin sends:** one request a day (by default) to `luna-api.lunaplaynite.workers.dev`, with your chosen country code. No account, login or personal data is sent.
+- **Steam banner:** a daily request for the public catalogue of your chosen country. Nothing about the Steam pages you visit leaves your browser.
 - **Claim calendar:** the calendar page and feed are served by the same API. They use no cookies and no tracking. The page uses your country only to pre-select it in the list.
 - **Update check:** once a day, a request to `api.github.com` for this repository's latest release. Nothing about you is sent, and you can turn it off in the settings.
 - **When nothing has changed:** the API answers with a tiny "not modified" response (ETag).
