@@ -21,6 +21,8 @@ namespace LunaCloud
         private const string PlayLink = "Play on Luna";
         private const string ClaimLink = "Claim on Luna";
         private const string TrailerLink = "Trailer";
+        private const string SteamLink = "Steam reviews", IgdbLink = "IGDB";
+        private static readonly HashSet<string> ManagedLinks = new HashSet<string> { PlayLink, ClaimLink, TrailerLink, SteamLink, IgdbLink };
         private const string SourceName = "Amazon Luna";
 
         // Base names of tags this plugin manages (prefixed with the TagPrefix setting).
@@ -165,11 +167,51 @@ namespace LunaCloud
         private static string ClaimByText(ApiGame g) =>
             ParseUtc(g.claim_end) is DateTime end ? "Claim by " + end.ToLocalTime().ToString("d MMM yyyy HH:mm") : null;
 
+        // The Steam rating if it has a label or percentage to show, else null.
+        private static SteamRating Steam(ApiGame g)
+        {
+            var st = g.ratings?.steam;
+            return st != null && st.count > 0 && (!string.IsNullOrWhiteSpace(st.label) || st.percent != null) ? st : null;
+        }
+
+        private static int? Igdb(ApiGame g) =>
+            g.ratings?.igdb?.score is int s && s >= 0 && s <= 100 ? s : (int?)null;
+
+        // "Very Positive on Steam · IGDB 72" (notifications); null if neither score is known.
+        private static string RatingShort(ApiGame g)
+        {
+            var parts = new List<string>();
+            var st = Steam(g);
+            if (st != null) parts.Add(!string.IsNullOrWhiteSpace(st.label) ? st.label + " on Steam" : st.percent + "% positive on Steam");
+            if (Igdb(g) != null) parts.Add("IGDB " + Igdb(g));
+            return parts.Count > 0 ? string.Join(" \u00B7 ", parts) : null;
+        }
+
+        // "Steam: Very Positive (90% of 20,469 reviews) · IGDB: 72/100" (description and notes).
+        private static string RatingLong(ApiGame g)
+        {
+            var parts = new List<string>();
+            var st = Steam(g);
+            if (st != null)
+            {
+                var count = st.count.Value.ToString("N0", CultureInfo.InvariantCulture);
+                var stats = st.percent != null ? $"{st.percent}% of {count} reviews" : $"{count} reviews";
+                parts.Add(!string.IsNullOrWhiteSpace(st.label) ? $"Steam: {st.label} ({stats})" : $"Steam: {stats} positive");
+            }
+            if (Igdb(g) != null) parts.Add($"IGDB: {Igdb(g)}/100");
+            return parts.Count > 0 ? string.Join(" \u00B7 ", parts) : null;
+        }
+
+        private static string ClaimNotes(ApiGame g) =>
+            string.Join("\n", new[] { ClaimByText(g), RatingLong(g) }.Where(x => x != null)) is string n && n.Length > 0 ? n : null;
+
         private static string DescriptionHtml(ApiGame g)
         {
             var sb = new StringBuilder();
             if (StoreName(g) != null)
                 sb.Append("<p><b>Claim on Luna, then redeem in: ").Append(WebUtility.HtmlEncode(StoreName(g))).Append("</b></p>");
+            if (IsClaim(g) && RatingLong(g) != null)
+                sb.Append("<p>").Append(WebUtility.HtmlEncode(RatingLong(g))).Append("</p>");
             foreach (var para in (g.description ?? "").Replace("\r", "").Split(new[] { "\n\n" }, StringSplitOptions.RemoveEmptyEntries))
                 sb.Append("<p>").Append(WebUtility.HtmlEncode(para.Trim()).Replace("\n", "<br>")).Append("</p>");
             var extra = new List<string>();
@@ -212,6 +254,13 @@ namespace LunaCloud
             if (page != null) links.Add(new Link(IsClaim(g) ? ClaimLink : PlayLink, page));
             var trailer = Media(g.trailer_url);
             if (trailer != null) links.Add(new Link(TrailerLink, trailer));
+            if (IsClaim(g))
+            {
+                var steam = Steam(g) != null ? SafeUrl(g.ratings.steam.url, h => h == "store.steampowered.com") : null;
+                if (steam != null) links.Add(new Link(SteamLink, steam));
+                var igdb = Igdb(g) != null ? SafeUrl(g.ratings.igdb.url, h => h == "www.igdb.com" || h == "igdb.com") : null;
+                if (igdb != null) links.Add(new Link(IgdbLink, igdb));
+            }
             return links;
         }
 
@@ -395,12 +444,12 @@ namespace LunaCloud
                 if (game.PlatformIds == null || game.PlatformIds.Count != 1 || game.PlatformIds[0] != platform)
                 { game.PlatformIds = new List<Guid> { platform }; changed = true; }
             }
-            else if (ClaimByText(g) != null && game.Notes != ClaimByText(g))
-            { game.Notes = ClaimByText(g); changed = true; }
+            else if (ClaimNotes(g) != null && game.Notes != ClaimNotes(g))
+            { game.Notes = ClaimNotes(g); changed = true; }
 
             var wantedLinks = Links(g);
-            var keep = (game.Links ?? new ObservableCollection<Link>()).Where(l => l.Name != PlayLink && l.Name != ClaimLink && l.Name != TrailerLink).ToList();
-            var current = (game.Links ?? new ObservableCollection<Link>()).Where(l => l.Name == PlayLink || l.Name == ClaimLink || l.Name == TrailerLink)
+            var keep = (game.Links ?? new ObservableCollection<Link>()).Where(l => !ManagedLinks.Contains(l.Name)).ToList();
+            var current = (game.Links ?? new ObservableCollection<Link>()).Where(l => ManagedLinks.Contains(l.Name))
                 .Select(l => l.Name + "|" + l.Url).OrderBy(x => x);
             if (!current.SequenceEqual(wantedLinks.Select(l => l.Name + "|" + l.Url).OrderBy(x => x)))
             {
@@ -433,7 +482,8 @@ namespace LunaCloud
                 {
                     var gameId = GameId(g);
                     PlayniteApi.Notifications.Add(new NotificationMessage("LunaCloud_claim_" + g.id,
-                        $"Amazon Luna: claim {g.name}{(StoreName(g) != null ? $" ({StoreName(g)})" : "")} before {ParseUtc(g.claim_end)?.ToLocalTime():d MMM HH:mm}.",
+                        $"Amazon Luna: claim {g.name}{(StoreName(g) != null ? $" ({StoreName(g)})" : "")} before {ParseUtc(g.claim_end)?.ToLocalTime():d MMM HH:mm}." +
+                        (RatingShort(g) != null ? $" {RatingShort(g)}." : ""),
                         NotificationType.Info, () => SelectGame(gameId)));
                 }
             }

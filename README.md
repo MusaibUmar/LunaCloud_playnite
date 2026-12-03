@@ -31,6 +31,7 @@
 - **One-click play** in Edge or Chrome, as an app window, fullscreen or kiosk
 - **Playtime tracking:** launch a game from Playnite and it records roughly how long the Luna window was open (see [Limitations](#limitations))
 - **Claim reminders:** get notified about new free games to claim and before a claim runs out, with the store each one is redeemed on (Amazon Games, Epic, GOG, …)
+- **Review scores for claims:** each free game shows its Steam reviews and IGDB critic score (e.g. "Steam: Very Positive (90% of 20,469 reviews) · IGDB: 72/100"), with links to both
 - **Claim calendar:** add every free claim's deadline to Google, Apple or Outlook calendar, with no Playnite needed (see [below](#claim-deadline-calendar))
 - **Stays in sync:** new Luna games are announced, and games that leave Luna are tagged, hidden or removed (your choice)
 - **No login, no scraping:** reads a free public catalogue API, with an offline fallback
@@ -81,6 +82,7 @@ Then run **Update Game Library → Amazon Luna (Cloud)**.
 | Standard / Premium / Claim | Tags `Luna: Standard`, `Luna: Premium`, `Luna: Claim (PC)` |
 | Top 10, Editor's Pick, Recently Added, Featured | Tags `Luna: Top 10` and so on, refreshed weekly |
 | Claim store (Amazon Games, Epic, GOG, …) | Tag `Luna: Claim on Epic Games Store` etc., and a "Claim on Luna, then redeem in …" line in the description |
+| Review scores (claims) | A line in the description and notes, "Steam reviews" and "IGDB" links, and in the claim reminder |
 | Claim deadline | Notes ("Claim by …"), tags `Luna: Claim Ends This Week` / `Luna: Claim Expired`, and notifications |
 
 Streamed games use the platform **Luna Cloud** and launch in Edge or Chrome as an app window. Claimable games use the platform **PC (Windows)**, show as not installed, and have a "Claim on Luna" link. Their source stays **Amazon Luna** even when they're redeemed on Epic or GOG, so they're never confused with games you own there.
@@ -109,7 +111,7 @@ The catalogue is saved locally, so if the API can't be reached the plugin uses t
 
 Don't use Playnite, or want reminders on your phone too? Open **[the claim calendar page](https://luna-api.lunaplaynite.workers.dev/calendar)**, check your country and tap **Add to Google Calendar**, **Apple Calendar** or **Outlook**.
 
-- Every free Luna claim appears as an event at the moment it ends, with the store it's redeemed on and a link to claim it.
+- Every free Luna claim appears as an event at the moment it ends, with the store it's redeemed on, its Steam and IGDB scores, and a link to claim it.
 - Times show in your own time zone.
 - The calendar keeps itself up to date as new claims arrive.
 - Apple and Outlook remind you a day and two hours before each deadline. In Google Calendar, turn on notifications in that calendar's settings.

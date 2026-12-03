@@ -40,6 +40,29 @@ namespace LunaCloud
         public string claim_start { get; set; }
         public string claim_end { get; set; }
         public string claim_store { get; set; } // amazon | epic | gog | legacy | ubisoft | ea | steam | battlenet | null
+        public Ratings ratings { get; set; }    // claims only; null when nothing matched
+    }
+
+    // Review scores the API adds to claims: Steam players' reviews and IGDB's critic score.
+    // (The API also sends a Metacritic part; it isn't read, to keep two scores like the calendar.)
+    public class Ratings
+    {
+        public SteamRating steam { get; set; }
+        public IgdbRating igdb { get; set; }
+    }
+
+    public class SteamRating
+    {
+        public string url { get; set; }
+        public string label { get; set; }  // Steam's own wording, e.g. "Very Positive"
+        public int? percent { get; set; }  // may be missing (then label + count only)
+        public int? count { get; set; }
+    }
+
+    public class IgdbRating
+    {
+        public string url { get; set; }
+        public int? score { get; set; }    // 0-100
     }
 
     public class AgeRating
