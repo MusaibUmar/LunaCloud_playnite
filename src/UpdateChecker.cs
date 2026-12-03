@@ -49,7 +49,7 @@ namespace LunaCloud
 
         private void Check()
         {
-            var installed = InstalledVersion();
+            var installed = InstalledVersion(pluginDir);
             if (installed == null) return;
 
             // Skip if this same version already checked within the last day (a new install checks at once).
@@ -85,7 +85,7 @@ namespace LunaCloud
         }
 
         // The version Playnite installed, from this plugin's extension.yaml.
-        private Version InstalledVersion()
+        public static Version InstalledVersion(string pluginDir)
         {
             var manifest = Path.Combine(pluginDir, "extension.yaml");
             if (!File.Exists(manifest)) return null;

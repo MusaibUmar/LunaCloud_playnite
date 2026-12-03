@@ -24,4 +24,10 @@ if ($LASTEXITCODE -ne 0) { throw "csc failed" }
 Remove-Item "$dist\*.pext" -ErrorAction SilentlyContinue
 & "$playnite\Toolbox.exe" pack $out $dist
 if ($LASTEXITCODE -ne 0) { throw "Toolbox pack failed" }
-Get-ChildItem $dist -Filter *.pext | Select-Object Name, Length
+# Checksum for the release notes, so anyone can check the download wasn't altered:
+#   (Get-FileHash .\<file>.pext -Algorithm SHA256).Hash
+Get-ChildItem $dist -Filter *.pext | ForEach-Object {
+    $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash
+    Set-Content -Path "$($_.FullName).sha256" -Value "$hash  $($_.Name)" -Encoding ascii
+    [pscustomobject]@{ Name = $_.Name; Length = $_.Length; SHA256 = $hash }
+}

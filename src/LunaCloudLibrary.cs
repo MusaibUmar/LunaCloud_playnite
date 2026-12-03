@@ -62,8 +62,9 @@ namespace LunaCloud
         public LunaCloudLibrary(IPlayniteAPI api) : base(api)
         {
             settings = new LunaCloudSettingsViewModel(this);
-            this.api = new ApiClient(GetPluginUserDataPath());
-            updates = new UpdateChecker(api, GetPluginUserDataPath(), Path.GetDirectoryName(typeof(LunaCloudLibrary).Assembly.Location));
+            var pluginDir = Path.GetDirectoryName(typeof(LunaCloudLibrary).Assembly.Location);
+            this.api = new ApiClient(GetPluginUserDataPath(), UpdateChecker.InstalledVersion(pluginDir));
+            updates = new UpdateChecker(api, GetPluginUserDataPath(), pluginDir);
             Properties = new LibraryPluginProperties { HasSettings = true };
         }
 

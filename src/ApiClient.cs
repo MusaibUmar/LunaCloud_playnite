@@ -16,10 +16,14 @@ namespace LunaCloud
         private static readonly ILogger logger = LogManager.GetLogger();
         private const long MaxResponseBytes = 20 * 1024 * 1024;
         private readonly string cacheDir;
+        private readonly string userAgent;
 
-        public ApiClient(string cacheDir)
+        // The version goes in the User-Agent so the API's anonymous usage counts can tell
+        // plugin versions apart (nothing else about the user is sent).
+        public ApiClient(string cacheDir, Version pluginVersion)
         {
             this.cacheDir = cacheDir;
+            userAgent = "LunaCloudPlaynite/" + (pluginVersion?.ToString() ?? "unknown");
         }
 
         public class Result
@@ -87,7 +91,7 @@ namespace LunaCloud
             public string ETag;
         }
 
-        private static Download_ Download(string apiUrl, string country, string etag)
+        private Download_ Download(string apiUrl, string country, string etag)
         {
             if (!Uri.TryCreate(apiUrl, UriKind.Absolute, out var baseUri) || baseUri.Scheme != Uri.UriSchemeHttps)
                 throw new Exception("API URL must be https");
@@ -95,7 +99,7 @@ namespace LunaCloud
             ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
             using (var http = new HttpClient { Timeout = TimeSpan.FromSeconds(30), MaxResponseContentBufferSize = MaxResponseBytes })
             {
-                http.DefaultRequestHeaders.UserAgent.ParseAdd("LunaCloudPlaynite/1.0");
+                http.DefaultRequestHeaders.UserAgent.ParseAdd(userAgent);
                 var request = new HttpRequestMessage(HttpMethod.Get, apiUrl.TrimEnd('/') + "/games?region=" + country);
                 if (etag != null) request.Headers.TryAddWithoutValidation("If-None-Match", etag);
 
