@@ -4,7 +4,7 @@ AddonId: 'LunaCloud_8e6edfad-5ea7-40e8-a7b9-7d53be7898ef'
 Packages:
   - Version: 1.4
     RequiredApiVersion: 6.18.0
-    ReleaseDate: 2026-12-03
+    ReleaseDate: 2026-12-04
     PackageUrl: https://github.com/MusaibUmar/LunaCloud_playnite/releases/download/v1.4/LunaCloud_8e6edfad-5ea7-40e8-a7b9-7d53be7898ef_1_4.pext
     Changelog:
       - "Claimable games show their review scores: Steam players' reviews and the IGDB critic score, in the description, notes and claim reminders, with links to both pages."
