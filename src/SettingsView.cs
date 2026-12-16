@@ -42,10 +42,11 @@ namespace LunaCloud
             Text("Settings.PlatformName");
             Label("Tag prefix:");
             Text("Settings.TagPrefix");
-            Label("Tags from Luna's lists (updated weekly):");
+            Label("Weekly tags:");
             Check("Settings.TagTop10", "Top 10");
             Check("Settings.TagEditorsPick", "Editor's Pick");
-            Check("Settings.TagNewThisWeek", "New This Week (recently added)");
+            Check("Settings.TagNewThisWeek", "New This Week (came to Luna in this week's update)");
+            Check("Settings.TagNewMonth", "New this <month> (e.g. \"New this December\": games added this month)");
             Check("Settings.TagFeatured", "Featured");
 
             Header("Claimable games");

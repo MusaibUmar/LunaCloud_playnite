@@ -37,6 +37,9 @@ namespace LunaCloud
             ["ubisoft"] = "Ubisoft Connect", ["ea"] = "EA app", ["steam"] = "Steam", ["battlenet"] = "Battle.net",
         };
         private static string ClaimStoreTag(string store) => "Claim on " + store;
+        // "New this December": games that came to Luna this calendar month (UTC); the tag goes when the month ends.
+        // Its name changes monthly, so it's matched by prefix instead of being in ManagedTags.
+        private const string NewMonthTag = "New this ";
         private static readonly string[] ManagedTags =
             new[] { TStandard, TPremium, TClaim, TTop10, TEditors, TNew, TFeatured, TClaimSoon, TClaimExpired, TRemoved }
                 .Concat(ClaimStores.Values.Select(ClaimStoreTag)).ToArray();
@@ -137,7 +140,9 @@ namespace LunaCloud
             var tags = new List<string> { g.category == "premium" ? TPremium : IsClaim(g) ? TClaim : TStandard };
             if (S.TagTop10 && g.top_new_rank != null) tags.Add(TTop10);
             if (S.TagEditorsPick && g.editors_pick == true) tags.Add(TEditors);
-            if (S.TagNewThisWeek && g.recently_added_rank != null) tags.Add(TNew);
+            if (S.TagNewThisWeek && g.status == "new") tags.Add(TNew);
+            if (S.TagNewMonth && ParseUtc(g.added_at) is DateTime added && added.Year == DateTime.UtcNow.Year && added.Month == DateTime.UtcNow.Month)
+                tags.Add(NewMonthTag + added.ToString("MMMM", CultureInfo.InvariantCulture));
             if (S.TagFeatured && g.featured == true) tags.Add(TFeatured);
             if (StoreName(g) != null) tags.Add(ClaimStoreTag(StoreName(g)));
             if (ClaimExpired(g)) tags.Add(TClaimExpired);
@@ -369,7 +374,8 @@ namespace LunaCloud
             var db = PlayniteApi.Database;
             var managedIds = new HashSet<Guid>(ManagedTags
                 .Select(n => db.Tags.FirstOrDefault(t => t.Name == S.TagPrefix + n)?.Id)
-                .Where(id => id != null).Select(id => id.Value));
+                .Where(id => id != null).Select(id => id.Value)
+                .Concat(db.Tags.Where(t => t.Name != null && t.Name.StartsWith(S.TagPrefix + NewMonthTag)).Select(t => t.Id)));
 
             using (db.BufferedUpdate())
             {

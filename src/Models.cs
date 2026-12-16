@@ -33,6 +33,8 @@ namespace LunaCloud
         public bool? gamenight { get; set; }
         public int? top_new_rank { get; set; }
         public int? recently_added_rank { get; set; }
+        public string added_at { get; set; } // when the API first saw it (null = there before tracking began)
+        public string status { get; set; }   // "new" until the next weekly scrape, then "active"
         public bool? editors_pick { get; set; }
         public bool? featured { get; set; }
         public Images images { get; set; }

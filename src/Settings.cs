@@ -32,6 +32,7 @@ namespace LunaCloud
         public bool TagTop10 { get; set; } = true;
         public bool TagEditorsPick { get; set; } = true;
         public bool TagNewThisWeek { get; set; } = true;
+        public bool TagNewMonth { get; set; } = true;
         public bool TagFeatured { get; set; } = false;
 
         // --- Claims ---

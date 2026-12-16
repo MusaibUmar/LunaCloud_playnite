@@ -27,7 +27,7 @@
 - **26 countries:** all 14 Luna streaming countries, with descriptions in your language, plus 12 countries where Luna only offers free PC games to claim
 - **Pick your games:** Luna Standard, Premium, claimable PC games, or everything
 - **Full metadata:** covers, backgrounds, genres, developers, release dates, Metacritic scores, age ratings and features
-- **Weekly tags:** Luna's Top 10, Editor's Pick, New This Week and Featured
+- **Weekly tags:** Luna's Top 10, Editor's Pick and Featured, plus **New This Week** (games from this week's Luna update) and **New this &lt;month&gt;** (e.g. "New this December": everything added this month)
 - **One-click play** in Edge or Chrome, as an app window, fullscreen or kiosk
 - **Playtime tracking:** launch a game from Playnite and it records roughly how long the Luna window was open (see [Limitations](#limitations))
 - **Claim reminders:** get notified about new free games to claim and before a claim runs out, with the store each one is redeemed on (Amazon Games, Epic, GOG, …)
