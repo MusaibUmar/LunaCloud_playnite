@@ -2,6 +2,12 @@
 # Add the new version at the top for every release (Version must match extension.yaml).
 AddonId: 'LunaCloud_8e6edfad-5ea7-40e8-a7b9-7d53be7898ef'
 Packages:
+  - Version: 1.6
+    RequiredApiVersion: 6.18.0
+    ReleaseDate: 2026-12-16
+    PackageUrl: https://github.com/MusaibUmar/LunaCloud_playnite/releases/download/v1.6/LunaCloud_8e6edfad-5ea7-40e8-a7b9-7d53be7898ef_1_6.pext
+    Changelog:
+      - "Smaller weekly updates: the plugin now downloads only the Luna games that changed instead of the whole list each week (often a tenth of the size)."
   - Version: 1.5
     RequiredApiVersion: 6.18.0
     ReleaseDate: 2026-12-16

@@ -9,6 +9,8 @@ namespace LunaCloud
         public string last_updated { get; set; }
         public int count { get; set; }
         public List<ApiGame> games { get; set; }
+        public string delta_from { get; set; } // set on a ?since= reply: games holds only changed ones
+        public List<string> ids { get; set; }  // with delta_from: every game id, in order
     }
 
     public class ApiGame
